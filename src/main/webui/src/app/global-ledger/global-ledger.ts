@@ -13,7 +13,7 @@ type LedgerKind = 'all' | 'payments' | 'piggy' | 'settlements';
 const KIND_EVENTS: Record<Exclude<LedgerKind, 'all'>, string[]> = {
   payments: ['CONTRIBUTION_RECEIVED'],
   piggy: ['PIGGY_BANK_CREDITED', 'PIGGY_BANK_APPLIED_TO_COLLECTION'],
-  settlements: ['COLLECTION_SETTLED', 'REMOVED_FROM_COLLECTION'],
+  settlements: ['COLLECTION_SETTLED', 'REMOVED_FROM_COLLECTION', 'COLLECTION_CANCELLED'],
 };
 
 /** Treasurer-only "log wszystkich transakcji" - GET /api/ledger returns 403 for anyone

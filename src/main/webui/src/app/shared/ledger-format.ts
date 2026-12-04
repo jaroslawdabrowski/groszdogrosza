@@ -12,6 +12,8 @@ export function ledgerIcon(eventType: string): string {
       return 'north_east';
     case 'REMOVED_FROM_COLLECTION':
       return 'person_remove';
+    case 'COLLECTION_CANCELLED':
+      return 'block';
     default:
       return 'receipt_long';
   }

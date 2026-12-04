@@ -13,6 +13,7 @@ import io.github.jaroslawdabrowski.groszdogrosza.collection.domain.SettlementPol
 import io.github.jaroslawdabrowski.groszdogrosza.collection.domain.SettlementResult;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.domain.StudentAlreadyInCollectionException;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.AddStudentToCollectionUseCase;
+import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.CancelCollectionUseCase;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.ApplyAutomaticContributionUseCase;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.CreateCollectionUseCase;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.GetActiveRequirementsForStudentUseCase;
@@ -46,7 +47,7 @@ import java.util.UUID;
 public class CollectionService implements CreateCollectionUseCase, GetCollectionUseCase, ListCollectionsUseCase,
         RecordManualContributionUseCase, ApplyAutomaticContributionUseCase, GetActiveRequirementsForStudentUseCase,
         SettleCollectionUseCase, RemoveStudentFromCollectionUseCase, AddStudentToCollectionUseCase,
-        SweepPiggyBankIntoActiveCollectionsUseCase, PreviewSettlementUseCase {
+        SweepPiggyBankIntoActiveCollectionsUseCase, PreviewSettlementUseCase, CancelCollectionUseCase {
 
     @Inject
     CollectionRepositoryPort collectionRepository;
@@ -280,25 +281,67 @@ public class CollectionService implements CreateCollectionUseCase, GetCollection
                 .orElseThrow(() -> new NoSuchElementException(
                         "Student " + studentId + " is not part of collection " + collectionId));
 
-        List<Contribution> contributions = collectionRepository.findContributionsByCollectionId(collectionId).stream()
+        refundAndRemoveStudent(collection, studentId,
+                collectionRepository.findContributionsByCollectionId(collectionId), LedgerEventType.REMOVED_FROM_COLLECTION);
+    }
+
+    @Override
+    public void cancelCollection(String classId, String collectionId) {
+        Collection collection = collectionRepository.findCollectionById(classId, collectionId)
+                .orElseThrow(() -> new NoSuchElementException("No such collection: " + collectionId));
+        if (collection.status() != CollectionStatus.ACTIVE) {
+            // A settled collection's leftovers are already in piggy banks; cancelling it would
+            // need to unwind the settlement. A cancelled one has nothing left to refund.
+            throw new CollectionNotActiveException(collectionId, collection.status());
+        }
+        List<Contribution> contributions = collectionRepository.findContributionsByCollectionId(collectionId);
+        // Everyone with a requirement, plus anyone who has money in it without one (a manual
+        // contribution can be booked for a student who isn't in the collection) - nobody's
+        // payment may stay behind in a cancelled collection.
+        List<String> studentIds = java.util.stream.Stream.concat(
+                        collectionRepository.findRequirementsByCollectionId(collectionId).stream()
+                                .map(ContributionRequirement::studentId),
+                        contributions.stream().map(Contribution::studentId))
+                .distinct()
+                .toList();
+        for (String studentId : studentIds) {
+            refundAndRemoveStudent(collection, studentId, contributions, LedgerEventType.COLLECTION_CANCELLED);
+        }
+        collectionRepository.saveCollection(collection.withStatus(CollectionStatus.CANCELLED));
+
+        // Only after the status change (and with this collection's requirements already gone),
+        // so the refunded money can only land in the student's OTHER active collections - e.g.
+        // the corrected collection the treasurer created before cancelling the wrong one.
+        for (String studentId : studentIds) {
+            sweep(classId, studentId);
+        }
+    }
+
+    /**
+     * Deletes one student's requirement and every contribution they made to this collection,
+     * refunds the sum to their piggy bank and records {@code eventType} in their ledger (even
+     * for a 0 zł refund, for the audit trail). Delete, not zero out - the student must vanish
+     * from this collection's breakdown entirely, and their contributions must not still be
+     * counted if the collection is later settled (see SettlementPolicy, which sums every
+     * Contribution it's handed).
+     */
+    private void refundAndRemoveStudent(
+            Collection collection, String studentId, List<Contribution> collectionContributions, LedgerEventType eventType) {
+        List<Contribution> contributions = collectionContributions.stream()
                 .filter(contribution -> contribution.studentId().equals(studentId))
                 .toList();
         BigDecimal refunded = contributions.stream().map(Contribution::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // Delete, not zero out - a removed student must vanish from this collection's
-        // breakdown entirely, and their contributions must not still be counted the next
-        // time this collection is settled (see SettlementPolicy, which sums every
-        // Contribution it's handed).
         for (Contribution contribution : contributions) {
-            collectionRepository.deleteContribution(collectionId, contribution.id());
+            collectionRepository.deleteContribution(collection.id(), contribution.id());
         }
-        collectionRepository.deleteRequirement(collectionId, studentId);
+        collectionRepository.deleteRequirement(collection.id(), studentId);
 
         if (refunded.signum() > 0) {
-            creditStudentPiggyBankUseCase.creditPiggyBank(classId, studentId, refunded);
+            creditStudentPiggyBankUseCase.creditPiggyBank(collection.classId(), studentId, refunded);
         }
-        recordLedgerEntryUseCase.record(classId, studentId, LedgerEventType.REMOVED_FROM_COLLECTION, java.util.Map.of(
-                "collectionId", collectionId,
+        recordLedgerEntryUseCase.record(collection.classId(), studentId, eventType, java.util.Map.of(
+                "collectionId", collection.id(),
                 "collectionTitle", collection.title(),
                 "refundedAmount", LedgerAmounts.format(refunded)));
     }

@@ -19,5 +19,9 @@ public enum LedgerEventType {
     /** Taken out of a collection before it settled (e.g. couldn't attend a trip); whatever
      *  they'd already paid was refunded to the piggy bank. params: collectionId,
      *  collectionTitle, refundedAmount (may be "0" if they hadn't paid anything yet). */
-    REMOVED_FROM_COLLECTION
+    REMOVED_FROM_COLLECTION,
+    /** The whole collection was cancelled before settling; whatever this student had paid
+     *  into it was refunded to the piggy bank. params: collectionId, collectionTitle,
+     *  refundedAmount (may be "0"). */
+    COLLECTION_CANCELLED
 }

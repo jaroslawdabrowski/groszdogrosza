@@ -76,6 +76,7 @@ export class CollectionDetails {
    *  whenever the cost changes, so what's confirmed is always what was previewed. */
   readonly settlementDraft = signal<SettlementResult | null>(null);
   readonly settling = signal(false);
+  readonly cancelling = signal(false);
   readonly filter = signal<RosterFilter>('all');
   readonly filters: RosterFilter[] = ['all', 'owe', 'paid'];
   readonly isCollectionDetails = isCollectionDetails;
@@ -286,6 +287,30 @@ export class CollectionDetails {
         this.reload();
       },
       error: () => this.settling.set(false),
+    });
+  }
+
+  /** Calls the whole collection off - for one created by mistake (backend
+   *  CancelCollectionUseCase refunds every payment to the piggy banks). */
+  cancelCollection(): void {
+    const v = this.view();
+    if (!v || this.cancelling()) {
+      return;
+    }
+    const confirmed = window.confirm(this.translate.instant('collectionDetails.cancelConfirm', {
+      title: v.collection.title,
+      amount: new MoneyPipe().transform(this.totalCollected()),
+    }));
+    if (!confirmed) {
+      return;
+    }
+    this.cancelling.set(true);
+    this.collectionApi.cancel(this.collectionId).subscribe({
+      next: () => {
+        this.cancelling.set(false);
+        this.reload();
+      },
+      error: () => this.cancelling.set(false),
     });
   }
 

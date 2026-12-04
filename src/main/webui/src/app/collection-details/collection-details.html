@@ -297,6 +297,19 @@
             </button>
           }
         </section>
+
+        <!-- For a collection created by mistake: refunds every payment to the piggy banks
+             (backend CancelCollectionUseCase). -->
+        <section class="panel no-print cancel-panel" data-testid="cancel-panel" aria-labelledby="cancel-heading">
+          <h2 id="cancel-heading" class="panel-title">{{ 'collectionDetails.cancelTitle' | translate }}</h2>
+          <p class="hint">{{ 'collectionDetails.cancelHint' | translate }}</p>
+          <button type="button" class="btn btn--secondary btn--block" data-testid="cancel-collection" [disabled]="cancelling()" (click)="cancelCollection()">
+            <mat-icon>block</mat-icon>{{ 'collectionDetails.cancelButton' | translate }}
+          </button>
+        </section>
+      }
+      @if (v.collection.status === 'CANCELLED') {
+        <p class="notice no-print" data-testid="cancelled-notice"><mat-icon>block</mat-icon>{{ 'collectionDetails.cancelledNotice' | translate }}</p>
       }
 
       <!-- Deliberately OUTSIDE the ACTIVE-only block above: settle() flips the collection to

@@ -39,6 +39,12 @@ export class CollectionApiService {
     return this.http.post<SettlementResult>(`${CLASS_API}/collections/${collectionId}/settle`, { actualCostSpent });
   }
 
+  /** Calls off an ACTIVE collection: every payment is refunded to the students' piggy banks
+   *  and it becomes CANCELLED (see the backend CancelCollectionUseCase). Treasurer-only. */
+  cancel(collectionId: string): Observable<CollectionDetails | CollectionProgress> {
+    return this.http.post<CollectionDetails | CollectionProgress>(`${CLASS_API}/collections/${collectionId}/cancel`, {});
+  }
+
   /** Takes a student out of an ACTIVE collection - whatever they'd already paid is refunded
    *  to their piggy bank (see the backend RemoveStudentFromCollectionUseCase). Treasurer-only
    *  for any student; a regular parent may also call this for their OWN child (backend

@@ -203,6 +203,16 @@ either way (even a 0 zł refund, for the audit trail). Only legal on an ACTIVE c
 same `CollectionNotActiveException` guard as settling, since a SETTLED collection's numbers
 are already final.
 
+**Cancelling a whole collection** (`CancelCollectionUseCase`, `POST .../collections/{id}/cancel`,
+treasurer-only, ACTIVE only, added 2026-12-04): a collection created with a far too large
+amount once swept every student's whole piggy bank into itself at creation. Cancelling does
+the removal above for every student in it (plus anyone with a contribution but no
+requirement), with a `COLLECTION_CANCELLED` ledger entry instead of `REMOVED_FROM_COLLECTION`,
+marks it `CANCELLED`, and then **sweeps** each refund into the student's other ACTIVE
+collections - the corrected collection is often created before the wrong one is cancelled,
+and got nothing from the then-empty piggy banks. `TreasurerPanel` also now asks for
+confirmation before creating a collection, saying how much it will take from piggy banks.
+
 **`SettlementPolicy.settle(contributions, actualCostSpent)`** is a pure static function
 (no Spring/Quarkus, no I/O) - same pattern as `ChargeDecisionPolicy` in the sibling "pvopt"
 project, and this app's single most important piece of tested logic. The rule, from the

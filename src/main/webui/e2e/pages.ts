@@ -353,6 +353,8 @@ export class TreasurerPanel {
     await form.getByLabel('Tytuł zbiórki').fill(title);
     await form.getByLabel('Opis').fill(description);
     await form.getByLabel('Kwota bazowa od ucznia (zł)').fill(baseAmountPerStudentZl);
+    // Creating asks for confirmation first (how much will come out of piggy banks).
+    this.page.once('dialog', (dialog) => dialog.accept());
     await form.getByRole('button', { name: 'Utwórz zbiórkę' }).click();
     await expect(form.getByText('Zbiórka została utworzona.')).toBeVisible();
   }
@@ -387,8 +389,16 @@ export class CollectionDetailsPage {
     await this.page.getByRole('button', { name: 'Zatwierdź rozliczenie' }).click();
   }
 
-  async expectStatus(status: 'ACTIVE' | 'SETTLED'): Promise<void> {
-    await expect(this.page.getByTestId('collection-status')).toHaveText(status === 'ACTIVE' ? 'Aktywna' : 'Rozliczona');
+  async expectStatus(status: 'ACTIVE' | 'SETTLED' | 'CANCELLED'): Promise<void> {
+    const label = { ACTIVE: 'Aktywna', SETTLED: 'Rozliczona', CANCELLED: 'Anulowana' }[status];
+    await expect(this.page.getByTestId('collection-status')).toHaveText(label);
+  }
+
+  /** Accepts the confirm() dialog, then waits for the page to show the cancelled state. */
+  async cancel(): Promise<void> {
+    this.page.once('dialog', (dialog) => dialog.accept());
+    await this.page.getByTestId('cancel-collection').click();
+    await expect(this.page.getByTestId('cancelled-notice')).toBeVisible();
   }
 
   /** "Does my child take part / have they paid" on this page's hero sheet - same
