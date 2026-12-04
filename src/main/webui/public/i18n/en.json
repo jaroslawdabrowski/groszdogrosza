@@ -80,7 +80,8 @@
     "status": {
       "DRAFT": "Draft",
       "ACTIVE": "Active",
-      "SETTLED": "Settled"
+      "SETTLED": "Settled",
+      "CANCELLED": "Cancelled"
     }
   },
   "requirementStatus": {
@@ -111,6 +112,11 @@
     "studentsPaid": "Students paid for",
     "totalPaid": "Collected",
     "removeStudentTooltip": "Remove student from the collection (refund to piggy bank)",
+    "cancelTitle": "Cancel collection",
+    "cancelHint": "For a collection created by mistake (e.g. with the wrong amount). Every payment goes back to the students' piggy banks, and from there straight into other active collections that still need money.",
+    "cancelButton": "Cancel collection and refund payments",
+    "cancelConfirm": "Cancel the collection \"{{title}}\"? A total of {{amount}} PLN will go back to the students' piggy banks. This can't be undone.",
+    "cancelledNotice": "The collection was cancelled and the payments went back to the piggy banks.",
     "removeStudentConfirm": "Remove {{name}} from this collection? Any money they paid will be refunded to their piggy bank. This can't be undone.",
     "addStudentTooltip": "Add student back to the collection (draws from their piggy bank if available)",
     "notIncluded": "Not included",
@@ -205,6 +211,7 @@
     "baseAmount": "Base amount per student (PLN)",
     "collectionStudents": "Students included in the collection",
     "createCollectionButton": "Create collection",
+    "createConfirm": "Collection \"{{title}}\": {{amount}} PLN per student, {{count}} students ({{total}} PLN in total).\n\nRight after it's created, {{fromPiggyBanks}} PLN in total will be taken from piggy banks.\n\nCreate the collection?",
     "collectionCreated": "Collection created.",
     "paymentInfo": "Payment info",
     "paymentInfoHint": "Visible to anyone on the public homepage, no login required.",
@@ -245,7 +252,8 @@
     "COLLECTION_SETTLED": "\"{{collectionTitle}}\" settled, {{leftoverAmount}} PLN credited to piggy bank",
     "PIGGY_BANK_CREDITED": "{{amount}} PLN credited to piggy bank",
     "PIGGY_BANK_APPLIED_TO_COLLECTION": "{{amount}} PLN applied from piggy bank to a collection",
-    "REMOVED_FROM_COLLECTION": "Removed from \"{{collectionTitle}}\", {{refundedAmount}} PLN refunded to piggy bank"
+    "REMOVED_FROM_COLLECTION": "Removed from \"{{collectionTitle}}\", {{refundedAmount}} PLN refunded to piggy bank",
+    "COLLECTION_CANCELLED": "Collection \"{{collectionTitle}}\" cancelled, {{refundedAmount}} PLN refunded to piggy bank"
   },
   "more": {
     "title": "More",

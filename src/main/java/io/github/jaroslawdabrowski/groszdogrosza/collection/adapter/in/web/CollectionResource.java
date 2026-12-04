@@ -3,6 +3,7 @@ package io.github.jaroslawdabrowski.groszdogrosza.collection.adapter.in.web;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.domain.Collection;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.domain.ContributionRequirement;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.AddStudentToCollectionUseCase;
+import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.CancelCollectionUseCase;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.CreateCollectionUseCase;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.GetCollectionUseCase;
 import io.github.jaroslawdabrowski.groszdogrosza.collection.port.in.GetCollectionUseCase.CollectionDetails;
@@ -68,6 +69,9 @@ public class CollectionResource {
 
     @Inject
     AddStudentToCollectionUseCase addStudentToCollectionUseCase;
+
+    @Inject
+    CancelCollectionUseCase cancelCollectionUseCase;
 
     @Inject
     ListStudentsUseCase listStudentsUseCase;
@@ -142,6 +146,18 @@ public class CollectionResource {
     public SettlementResultResponse settle(@PathParam("id") String id, SettleCollectionRequest request) {
         classContext.requireTreasurer();
         return SettlementResultResponse.from(settleCollectionUseCase.settleCollection(classContext.classId(), id, request.actualCostSpent()));
+    }
+
+    /**
+     * Treasurer-only. Refunds everything paid into the collection to the students' piggy banks
+     * and marks it CANCELLED - see {@link CancelCollectionUseCase}. 409 unless ACTIVE.
+     */
+    @POST
+    @Path("/{id}/cancel")
+    public Object cancel(@PathParam("id") String id) {
+        classContext.requireTreasurer();
+        cancelCollectionUseCase.cancelCollection(classContext.classId(), id);
+        return collectionResponseFor(id);
     }
 
     /**

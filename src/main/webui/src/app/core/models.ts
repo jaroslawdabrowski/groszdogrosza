@@ -10,7 +10,7 @@ export interface CollectionSummary {
   id: string;
   title: string;
   description: string;
-  status: 'DRAFT' | 'ACTIVE' | 'SETTLED';
+  status: 'DRAFT' | 'ACTIVE' | 'SETTLED' | 'CANCELLED';
   baseAmountPerStudent: number;
   createdAt: string;
   myStudentStatus?: MyStudentStatus | null;
@@ -136,7 +136,8 @@ export interface LedgerEntry {
     | 'COLLECTION_SETTLED'
     | 'PIGGY_BANK_CREDITED'
     | 'PIGGY_BANK_APPLIED_TO_COLLECTION'
-    | 'REMOVED_FROM_COLLECTION';
+    | 'REMOVED_FROM_COLLECTION'
+    | 'COLLECTION_CANCELLED';
   occurredAt: string;
   params: Record<string, string>;
 }

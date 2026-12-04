@@ -192,6 +192,23 @@ export class TreasurerPanel {
       return;
     }
 
+    // Creating a collection immediately takes money out of piggy banks (backend
+    // CollectionService.addRequirementForStudent) - a wrong amount once emptied every piggy
+    // bank in the class, so say how much before committing.
+    const included = this.students().filter((s) => includedStudentIds.includes(s.id));
+    const fromPiggyBanks = included.reduce((sum, s) => sum + Math.min(Math.max(s.piggyBankBalance, 0), amount), 0);
+    const money = new MoneyPipe();
+    const confirmed = window.confirm(this.translate.instant('treasurer.createConfirm', {
+      title,
+      amount: money.transform(amount),
+      count: included.length,
+      total: money.transform(amount * included.length),
+      fromPiggyBanks: money.transform(Math.round(fromPiggyBanks * 100) / 100),
+    }));
+    if (!confirmed) {
+      return;
+    }
+
     this.creatingCollection.set(true);
     this.collectionApi.create(title, this.newCollectionDescription(), amount, includedStudentIds).subscribe({
       next: () => {

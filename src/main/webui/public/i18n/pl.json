@@ -80,7 +80,8 @@
     "status": {
       "DRAFT": "Wersja robocza",
       "ACTIVE": "Aktywna",
-      "SETTLED": "Rozliczona"
+      "SETTLED": "Rozliczona",
+      "CANCELLED": "Anulowana"
     }
   },
   "requirementStatus": {
@@ -111,6 +112,11 @@
     "studentsPaid": "Wpłacono za uczniów",
     "totalPaid": "Zebrano",
     "removeStudentTooltip": "Usuń ucznia ze zbiórki (wpłacone pieniądze wrócą do skarbonki)",
+    "cancelTitle": "Anuluj zbiórkę",
+    "cancelHint": "Gdy zbiórka powstała przez pomyłkę (np. ze złą kwotą). Wszystkie wpłaty wrócą do skarbonek uczniów, a stamtąd od razu na inne aktywne zbiórki, w których jeszcze czegoś brakuje.",
+    "cancelButton": "Anuluj zbiórkę i zwróć wpłaty",
+    "cancelConfirm": "Na pewno anulować zbiórkę \"{{title}}\"? Łącznie {{amount}} zł wróci do skarbonek uczniów. Tej operacji nie można cofnąć.",
+    "cancelledNotice": "Zbiórka została anulowana, a wpłaty wróciły do skarbonek.",
     "removeStudentConfirm": "Na pewno usunąć {{name}} z tej zbiórki? Wpłacone przez niego/nią pieniądze wrócą do skarbonki. Tej operacji nie można cofnąć.",
     "addStudentTooltip": "Dodaj ucznia z powrotem do zbiórki (pobierze pieniądze ze skarbonki, jeśli są dostępne)",
     "notIncluded": "Nie w zbiórce",
@@ -205,6 +211,7 @@
     "baseAmount": "Kwota bazowa od ucznia (zł)",
     "collectionStudents": "Uczniowie objęci zbiórką",
     "createCollectionButton": "Utwórz zbiórkę",
+    "createConfirm": "Zbiórka \"{{title}}\": {{amount}} zł od ucznia, {{count}} uczniów (razem {{total}} zł).\n\nOd razu po utworzeniu ze skarbonek zostanie pobrane łącznie {{fromPiggyBanks}} zł.\n\nUtworzyć zbiórkę?",
     "collectionCreated": "Zbiórka została utworzona.",
     "paymentInfo": "Dane do wpłat",
     "paymentInfoHint": "Widoczne dla każdego na stronie głównej, bez logowania.",
@@ -245,7 +252,8 @@
     "COLLECTION_SETTLED": "Zbiórka \"{{collectionTitle}}\" rozliczona, zwrot do skarbonki: {{leftoverAmount}} zł",
     "PIGGY_BANK_CREDITED": "Wpłata {{amount}} zł zasiliła skarbonkę",
     "PIGGY_BANK_APPLIED_TO_COLLECTION": "Ze skarbonki przeniesiono {{amount}} zł na zbiórkę",
-    "REMOVED_FROM_COLLECTION": "Usunięto ze zbiórki \"{{collectionTitle}}\", zwrot do skarbonki: {{refundedAmount}} zł"
+    "REMOVED_FROM_COLLECTION": "Usunięto ze zbiórki \"{{collectionTitle}}\", zwrot do skarbonki: {{refundedAmount}} zł",
+    "COLLECTION_CANCELLED": "Zbiórka \"{{collectionTitle}}\" anulowana, zwrot do skarbonki: {{refundedAmount}} zł"
   },
   "more": {
     "title": "Więcej",

@@ -6,5 +6,8 @@ public enum CollectionStatus {
     /** Open for contributions; requirements are fixed and contributions are being tracked. */
     ACTIVE,
     /** Settled: actual cost recorded, SettlementPolicy applied, leftovers credited to piggy banks. */
-    SETTLED
+    SETTLED,
+    /** Called off before settling (e.g. created by mistake, with the wrong amount): every
+     *  student's payments were refunded to their piggy bank and the requirements removed. */
+    CANCELLED
 }
